@@ -1,0 +1,103 @@
+suite_name: qwen2.5-local-rtx3050
+hardware_profile: RTX-3050-Laptop-4GB-SM86
+output_dir: results/local_rtx3050
+
+workload:
+  prompt_tokens: 128
+  max_new_tokens: 128
+  warmup_requests: 2
+  latency_requests: 8
+  concurrency_levels: [1, 2, 4, 8]
+  requests_per_concurrency: 10
+  temperature: 0.0
+  seed: 42
+
+eval:
+  run_perplexity: true
+  wikitext_max_samples: 30
+  wikitext_stride: 256
+  wikitext_max_length: 512
+  run_gsm8k: true
+  gsm8k_samples: 20
+  run_mmlu: false
+
+targets:
+  # --- Qwen2.5-0.5B-Instruct across HF & vLLM & Quantization ---
+  - name: hf-0.5b-fp16
+    engine: hf
+    model_id: Qwen/Qwen2.5-0.5B-Instruct
+    quantization: fp16
+    dtype: float16
+
+  - name: hf-0.5b-int8-bnb
+    engine: hf
+    model_id: Qwen/Qwen2.5-0.5B-Instruct
+    quantization: int8
+    dtype: float16
+
+  - name: hf-0.5b-int4-nf4
+    engine: hf
+    model_id: Qwen/Qwen2.5-0.5B-Instruct
+    quantization: int4_nf4
+    dtype: float16
+
+  - name: vllm-0.5b-fp16
+    engine: vllm
+    model_id: Qwen/Qwen2.5-0.5B-Instruct
+    quantization: fp16
+    dtype: float16
+    max_model_len: 1024
+    gpu_memory_utilization: 0.68
+    enforce_eager: false
+
+  - name: vllm-0.5b-awq
+    engine: vllm
+    model_id: Qwen/Qwen2.5-0.5B-Instruct-AWQ
+    quantization: awq
+    dtype: float16
+    max_model_len: 1024
+    gpu_memory_utilization: 0.68
+    enforce_eager: false
+
+  - name: vllm-0.5b-gptq-int4
+    engine: vllm
+    model_id: Qwen/Qwen2.5-0.5B-Instruct-GPTQ-Int4
+    quantization: gptq
+    dtype: float16
+    max_model_len: 1024
+    gpu_memory_utilization: 0.68
+    enforce_eager: false
+
+  - name: vllm-0.5b-gptq-int8
+    engine: vllm
+    model_id: Qwen/Qwen2.5-0.5B-Instruct-GPTQ-Int8
+    quantization: gptq
+    dtype: float16
+    max_model_len: 1024
+    gpu_memory_utilization: 0.68
+    enforce_eager: false
+
+  # --- Qwen2.5-1.5B-Instruct (Quantized fits cleanly in 4GB VRAM) ---
+  - name: hf-1.5b-int4-nf4
+    engine: hf
+    model_id: Qwen/Qwen2.5-1.5B-Instruct
+    quantization: int4_nf4
+    dtype: float16
+
+  - name: vllm-1.5b-awq
+    engine: vllm
+    model_id: Qwen/Qwen2.5-1.5B-Instruct-AWQ
+    quantization: awq
+    dtype: float16
+    max_model_len: 1024
+    gpu_memory_utilization: 0.70
+    enforce_eager: false
+
+  # --- FP8 Guard Demonstration (requires SM >= 8.9 Ada/Hopper; auto-skipped on SM 8.6) ---
+  - name: vllm-0.5b-fp8
+    engine: vllm
+    model_id: Qwen/Qwen2.5-0.5B-Instruct
+    quantization: fp8
+    dtype: float16
+    max_model_len: 1024
+    gpu_memory_utilization: 0.68

@@ -1,0 +1,2 @@
+[console_scripts]
+llm-opt-bench = llm_opt.cli:main

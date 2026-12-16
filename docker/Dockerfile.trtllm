@@ -1,0 +1,14 @@
+FROM nvcr.io/nvidia/tensorrt-llm/release:latest
+
+WORKDIR /workspace
+
+COPY pyproject.toml README.md ./
+COPY src/ ./src/
+COPY configs/ ./configs/
+COPY scripts/ ./scripts/
+
+RUN pip install --no-cache-dir --no-deps -e . && \
+    pip install --no-cache-dir datasets matplotlib seaborn pandas rich pynvml pyyaml
+
+ENTRYPOINT ["llm-opt-bench"]
+CMD ["run", "--config", "configs/cloud_l4_a100_h100.yaml"]

@@ -1,0 +1,101 @@
+suite_name: qwen2.5-7b-cloud
+hardware_profile: Cloud-L4-A100-H100
+output_dir: results/cloud_7b
+
+workload:
+  prompt_tokens: 256
+  max_new_tokens: 256
+  warmup_requests: 3
+  latency_requests: 20
+  concurrency_levels: [1, 4, 8, 16, 32]
+  requests_per_concurrency: 32
+  temperature: 0.0
+  seed: 42
+
+eval:
+  run_perplexity: true
+  wikitext_max_samples: 80
+  wikitext_stride: 512
+  wikitext_max_length: 1024
+  run_gsm8k: true
+  gsm8k_samples: 100
+  run_mmlu: true
+  mmlu_samples: 100
+
+targets:
+  # --- Vanilla Hugging Face Transformers ---
+  - name: hf-7b-fp16
+    engine: hf
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: fp16
+    dtype: float16
+
+  - name: hf-7b-int8-bnb
+    engine: hf
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: int8
+    dtype: float16
+
+  - name: hf-7b-int4-nf4
+    engine: hf
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: int4_nf4
+    dtype: float16
+
+  # --- vLLM (PagedAttention + Continuous Batching) ---
+  - name: vllm-7b-fp16
+    engine: vllm
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: fp16
+    dtype: float16
+    max_model_len: 4096
+    gpu_memory_utilization: 0.90
+
+  - name: vllm-7b-fp8
+    engine: vllm
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: fp8
+    dtype: float16
+    max_model_len: 4096
+    gpu_memory_utilization: 0.90
+
+  - name: vllm-7b-awq
+    engine: vllm
+    model_id: Qwen/Qwen2.5-7B-Instruct-AWQ
+    quantization: awq
+    dtype: float16
+    max_model_len: 4096
+    gpu_memory_utilization: 0.90
+
+  - name: vllm-7b-gptq-int4
+    engine: vllm
+    model_id: Qwen/Qwen2.5-7B-Instruct-GPTQ-Int4
+    quantization: gptq
+    dtype: float16
+    max_model_len: 4096
+    gpu_memory_utilization: 0.90
+
+  # --- TensorRT-LLM (Compiled FP16, INT8 SmoothQuant, INT4 AWQ, FP8) ---
+  - name: trtllm-7b-fp16
+    engine: trtllm
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: fp16
+    dtype: float16
+
+  - name: trtllm-7b-fp8
+    engine: trtllm
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: fp8
+    dtype: float16
+
+  - name: trtllm-7b-int8-sq
+    engine: trtllm
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: int8_sq
+    dtype: float16
+
+  - name: trtllm-7b-int4-awq
+    engine: trtllm
+    model_id: Qwen/Qwen2.5-7B-Instruct
+    quantization: awq
+    dtype: float16

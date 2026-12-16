@@ -1,0 +1,36 @@
+services:
+  bench-vllm:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.vllm
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - ../results:/workspace/results
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    ipc: host
+
+  bench-trtllm:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.trtllm
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - ../results:/workspace/results
+      - ~/.cache/huggingface:/root/.cache/huggingface
+    ipc: host
