@@ -104,3 +104,6 @@ def test_generate_charts_and_report(tmp_path: Path):
     text = report_path.read_text(encoding="utf-8")
     assert "hf-0.5b-fp16" in text
     assert "vllm-0.5b-awq" in text
+    assert "TTFT P95 (ms)" in text
+    assert "TPOT P95 (ms)" in text
+    assert "Concurrency Scaling Breakdown" in text

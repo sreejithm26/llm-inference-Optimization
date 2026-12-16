@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import importlib.metadata
+import platform
 import threading
 import time
 from dataclasses import dataclass
+from typing import Any
 
 try:
     import pynvml
@@ -122,3 +125,34 @@ def get_torch_peak_vram_mb(device_index: int = 0) -> float:
     if torch is None or not torch.cuda.is_available():
         return 0.0
     return round(torch.cuda.max_memory_allocated(device_index) / (1024**2), 2)
+
+
+def get_environment_metadata(device_index: int = 0) -> dict[str, Any]:
+    """Collect driver, CUDA, Python, and inference framework versions for reproducibility."""
+    gpu = get_gpu_info(device_index)
+    driver_version: str | None = None
+    if pynvml is not None:
+        try:
+            pynvml.nvmlInit()
+            drv = pynvml.nvmlSystemGetDriverVersion()
+            driver_version = drv.decode("utf-8") if isinstance(drv, bytes) else str(drv)
+        except Exception:
+            driver_version = None
+
+    cuda_version = getattr(getattr(torch, "version", None), "cuda", None) if torch is not None else None
+    packages: dict[str, str] = {}
+    for pkg in ("torch", "transformers", "vllm", "bitsandbytes", "tensorrt_llm", "datasets"):
+        try:
+            packages[pkg] = importlib.metadata.version(pkg)
+        except importlib.metadata.PackageNotFoundError:
+            continue
+
+    return {
+        "python_version": platform.python_version(),
+        "gpu_name": gpu.name,
+        "compute_capability": gpu.compute_capability,
+        "total_vram_mb": gpu.total_vram_mb,
+        "driver_version": driver_version,
+        "cuda_version": cuda_version,
+        "packages": packages,
+    }

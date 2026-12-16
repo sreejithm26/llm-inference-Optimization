@@ -18,7 +18,12 @@ from llm_opt.benchmark.latency import run_latency_benchmark
 from llm_opt.benchmark.throughput import run_throughput_sweep
 from llm_opt.config import BenchmarkSuiteConfig, RunTarget
 from llm_opt.eval import evaluate_gsm8k, evaluate_mmlu, evaluate_wikitext2_perplexity
-from llm_opt.memory import NvmlPeakMonitor, get_gpu_info, get_torch_peak_vram_mb
+from llm_opt.memory import (
+    NvmlPeakMonitor,
+    get_environment_metadata,
+    get_gpu_info,
+    get_torch_peak_vram_mb,
+)
 from llm_opt.metrics import AccuracySummary, BenchmarkResult, MemorySummary
 
 console = Console()
@@ -107,7 +112,11 @@ def run_single_target(
                 gsm8k_total=gsm_total,
                 mmlu_accuracy=mmlu_acc,
             ),
-            metadata={"hardware_profile": suite.hardware_profile},
+            metadata={
+                "hardware_profile": suite.hardware_profile,
+                "environment": get_environment_metadata(),
+                "workload": asdict(suite.workload),
+            },
         )
     except Exception as exc:
         console.print(f"[red]Target {target.name} failed:[/red] {exc}")

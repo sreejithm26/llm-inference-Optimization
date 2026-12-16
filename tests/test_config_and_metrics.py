@@ -3,6 +3,7 @@
 from pathlib import Path
 
 from llm_opt.config import load_suite_config
+from llm_opt.memory import get_environment_metadata
 from llm_opt.metrics import RequestSample, summarize_latency
 from llm_opt.workloads import build_prompt_pool
 
@@ -32,3 +33,11 @@ def test_summarize_latency_percentiles():
     assert summary.tpot_p50_ms == 15.0
     assert summary.itl_p50_ms == 15.0
     assert summary.e2e_p50_ms == 180.0
+
+
+def test_get_environment_metadata_fields():
+    env = get_environment_metadata()
+    assert "python_version" in env
+    assert "gpu_name" in env
+    assert "compute_capability" in env
+    assert "packages" in env and isinstance(env["packages"], dict)
